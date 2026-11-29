@@ -49,8 +49,13 @@ def register(mcp: MCPServer) -> None:
             start=start,
             end=end,
         )
+        # Bing sends no phrase back when it has no data (and older cache entries hold null).
         return BingKeywordResult(
-            **data, country=country, language=language, start_date=start, end_date=end
+            **{**data, "query": data.get("query") or keyword},
+            country=country,
+            language=language,
+            start_date=start,
+            end_date=end,
         )
 
     @mcp.tool(
@@ -81,7 +86,9 @@ def register(mcp: MCPServer) -> None:
             start=start,
             end=end,
         )
-        rows = sorted(rows, key=lambda r: r["impressions"], reverse=True)
+        rows = sorted(
+            (r for r in rows if r.get("query")), key=lambda r: r["impressions"], reverse=True
+        )
         return BingRelatedResult(
             keyword=keyword,
             country=country,
