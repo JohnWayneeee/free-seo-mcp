@@ -1,0 +1,17 @@
+# One-click Render blueprint: free web service serving remote Streamable HTTP MCP.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: free-seo-mcp
+    runtime: python
+    plan: free
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: uv run --frozen --no-dev free-seo-mcp-http
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: FREE_SEO_DATA_DIR
+        value: /tmp/free-seo
+      - key: FREE_SEO_BING_API_KEY
+        sync: false

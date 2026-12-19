@@ -58,7 +58,11 @@ Prompt `keyword_research_workflow` ведёт агента по шагам: си
 Алфавиты и вопросительные приставки есть для русского, английского, испанского, португальского,
 немецкого, французского и итальянского. Подсказки и Trends работают с любой парой `hl:gl`.
 
-## Быстрый старт
+## Установка
+
+Два способа запустить те же инструменты: локально (stdio) и на Render (удалённый MCP для ChatGPT).
+
+### Локально
 
 Поставьте [uv](https://docs.astral.sh/uv/), затем:
 
@@ -75,6 +79,15 @@ claude mcp add free-seo -- uv run --directory /path/to/free-seo-mcp free-seo-mcp
 ```
 
 Claude Desktop, Cursor, Windsurf: JSON-конфиг в [README.md](README.md#quick-start).
+
+### Render (ChatGPT / удалённый MCP)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/JohnWayneeee/free-seo-mcp)
+
+Нажмите кнопку, дождитесь URL сервиса и в ChatGPT добавьте свой MCP-сервер с адресом
+`https://<ваш-сервис>.onrender.com/mcp` без аутентификации. Подсказки и Trends работают без
+ключей. Google Trends чаще отвечает HTTP 429 облачным IP, чем домашним; вы поднимаете свой
+экземпляр, поэтому лимиты действуют на этот хост.
 
 ## Настройки
 

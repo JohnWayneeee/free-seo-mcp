@@ -62,7 +62,14 @@ clusters and saving.
 Languages with built-in alphabets and question prefixes: English, Russian, Spanish, Portuguese,
 German, French, Italian. Any other `hl:gl` pair works for autocomplete and Trends.
 
-## Quick start
+## Installation
+
+Two ways to run the same tools:
+
+1. **Local** — Cursor, Claude Desktop, Claude Code and other desktop MCP clients (stdio).
+2. **Deploy to Render** — a public HTTPS URL that ChatGPT and other remote MCP clients can call.
+
+### Local (Cursor, Claude Desktop, Claude Code)
 
 Install [uv](https://docs.astral.sh/uv/), then:
 
@@ -92,15 +99,37 @@ claude mcp add free-seo -- uv run --directory /path/to/free-seo-mcp free-seo-mcp
 }
 ```
 
+### Deploy to Render (for ChatGPT / remote MCP)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/JohnWayneeee/free-seo-mcp)
+
+1. Click **Deploy to Render** and create the free web service from this repository. The blueprint in `render.yaml` installs the project with `uv` and starts `free-seo-mcp-http`.
+2. Wait until the service is live. Copy its URL, for example `https://free-seo-mcp.onrender.com`.
+3. In ChatGPT on the web, open **Plugins**, choose **Add custom MCP server**, and set the server URL to `https://<your-service>.onrender.com/mcp` with no authentication.
+4. Autocomplete and Trends work with no API keys. Add `FREE_SEO_BING_API_KEY` in the Render dashboard only if you want Bing impression tools.
+
+You can also start the remote server yourself:
+
+```bash
+uv run free-seo-mcp-http
+```
+
+It binds `0.0.0.0` and reads `PORT` (default `8000`). The MCP endpoint is `/mcp`. Google Trends may rate-limit (HTTP 429) cloud IPs more often than a home connection; you host your own instance, so those limits apply to that host.
+
+The public URL has no login. Anyone who knows it can call the tools.
+
 ## Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `FREE_SEO_BING_API_KEY` | none | Turns on Bing tools and Bing-based estimates |
-| `FREE_SEO_DATA_DIR` | `./seo-data` | Keyword CSVs and cache |
+| `FREE_SEO_DATA_DIR` | `./seo-data` locally; `/tmp/free-seo` in HTTP mode | Keyword CSVs and cache |
 | `FREE_SEO_MIN_DELAY` | `0.4` | Seconds between requests to one host |
 | `FREE_SEO_PROXY` | none | HTTP(S) proxy for every request |
 | `FREE_SEO_CACHE_TTL_DAYS` | `7` | Cache lifetime |
+| `PORT` | `8000` | Listen port for `free-seo-mcp-http` |
+| `FREE_SEO_ALLOWED_ORIGINS` | none | Extra browser origins, comma-separated |
+| `FREE_SEO_PUBLIC_URL` | none | Public `https://` origin of this server, if the host does not set Render URL vars |
 
 Get a Bing key: sign in to Bing Webmaster Tools, add and verify your site, open Settings, then
 API access, and generate a key.
