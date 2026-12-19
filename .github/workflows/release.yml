@@ -1,0 +1,62 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Verify tag matches pyproject.toml version
+        run: |
+          uv run python - <<'PY'
+          import os
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          tag_version = tag[1:] if tag.startswith("v") else tag
+          package_version = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+          if tag_version != package_version:
+              sys.exit(
+                  f"Tag version {tag_version!r} does not match pyproject.toml version {package_version!r}"
+              )
+          print(f"Tag {tag} matches package version {package_version}")
+          PY
+      - name: Build distributions
+        run: uv build
+      - name: Publish GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          uv run python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          version = tag[1:] if tag.startswith("v") else tag
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          heading = re.compile(rf"^## {re.escape(version)}(?:\s|\(|$)")
+          next_heading = re.compile(r"^## ")
+          lines = changelog.splitlines()
+          start = next((i for i, line in enumerate(lines) if heading.match(line)), None)
+          notes = ""
+          if start is not None:
+              end = next(
+                  (i for i in range(start + 1, len(lines)) if next_heading.match(lines[i])),
+                  len(lines),
+              )
+              notes = "\n".join(lines[start + 1 : end]).strip()
+          Path("release-notes.md").write_text(notes + ("\n" if notes else ""), encoding="utf-8")
+          PY
+          if [ -s release-notes.md ]; then
+            gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes
+          fi
