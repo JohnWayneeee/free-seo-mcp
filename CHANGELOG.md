@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 (2026-12-19)
+
 ### Added
 
 - Optional remote HTTP mode: `free-seo-mcp-http` serves stateless Streamable HTTP at `/mcp`,
