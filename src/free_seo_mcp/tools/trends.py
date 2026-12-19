@@ -211,6 +211,11 @@ def register(mcp: MCPServer) -> None:
                         end=end,
                     )
                     bing_impressions = kw["impressions"]
+                    if not bing_impressions:
+                        notes.append(
+                            f"Bing has no impressions for the anchor {anchor!r} in the last 30 "
+                            "days; pick a more popular anchor or pass anchor_volume."
+                        )
                 except ToolError as e:
                     notes.append(f"Bing lookup failed: {e}")
             else:

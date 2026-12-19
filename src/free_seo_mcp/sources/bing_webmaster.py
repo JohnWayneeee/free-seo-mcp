@@ -8,6 +8,8 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+import httpx
+
 from ..http import PoliteClient
 
 BASE = "https://ssl.bing.com/webmaster/api.svc/json/"
@@ -49,17 +51,45 @@ def _int(v: Any) -> int:
         return 0
 
 
+def _redact(text: str, api_key: str) -> str:
+    return text.replace(api_key, "***") if api_key else text
+
+
+def _bing_message(resp: httpx.Response) -> str:
+    """Bing's own error text ({"ErrorCode": n, "Message": "..."}), if it sent any."""
+    try:
+        body = resp.json()
+    except ValueError:
+        return ""
+    message = body.get("Message") if isinstance(body, dict) else None
+    return f" Bing says: {message}" if isinstance(message, str) and message else ""
+
+
 async def _call(http: PoliteClient, api_key: str | None, method: str, **params: str) -> Any:
     if not api_key:
         raise BingError(MISSING_KEY)
-    resp = await http.get(BASE + method, params={"apikey": api_key, **params})
+    try:
+        resp = await http.get(BASE + method, params={"apikey": api_key, **params})
+    except httpx.HTTPError as e:
+        # httpx messages can carry the request URL, and the URL carries the key.
+        raise BingError(
+            _redact(f"Bing Webmaster API request failed ({type(e).__name__}: {e}).", api_key)
+        ) from e
     if resp.status_code in (400, 401, 403):
         raise BingError(
-            f"Bing Webmaster API rejected the request (HTTP {resp.status_code}). Check that "
-            "FREE_SEO_BING_API_KEY is valid and your account has at least one verified site."
+            _redact(
+                f"Bing Webmaster API rejected the request (HTTP {resp.status_code})."
+                f"{_bing_message(resp)} Check that FREE_SEO_BING_API_KEY is valid and your "
+                "account has at least one verified site.",
+                api_key,
+            )
         )
     if resp.status_code >= 400:
-        raise BingError(f"Bing Webmaster API error: HTTP {resp.status_code}")
+        raise BingError(
+            _redact(
+                f"Bing Webmaster API error: HTTP {resp.status_code}.{_bing_message(resp)}", api_key
+            )
+        )
     try:
         body = resp.json()
     except ValueError as e:
@@ -67,9 +97,16 @@ async def _call(http: PoliteClient, api_key: str | None, method: str, **params: 
     return body.get("d") if isinstance(body, dict) and "d" in body else body
 
 
-def _keyword(item: dict) -> dict:
+def _items(data: Any) -> list[dict]:
+    """The dict items of a list response; Bing sends null (or null items) when it has no data."""
+    return [i for i in data if isinstance(i, dict)] if isinstance(data, list) else []
+
+
+def _keyword(item: Any, fallback: str = "") -> dict:
+    """One keyword row. Bing sends "Query": null for phrases it has no data on."""
+    item = item if isinstance(item, dict) else {}
     return {
-        "query": item.get("Query", ""),
+        "query": item.get("Query") or fallback,
         "impressions": _int(item.get("Impressions")),
         "broad_impressions": _int(item.get("BroadImpressions")),
     }
@@ -88,7 +125,7 @@ async def get_keyword(
         startDate=start,
         endDate=end,
     )
-    return _keyword(data or {"Query": q})
+    return _keyword(data, fallback=q)
 
 
 async def get_related_keywords(
@@ -104,7 +141,8 @@ async def get_related_keywords(
         startDate=start,
         endDate=end,
     )
-    return [_keyword(i) for i in data or []]
+    # A related row without its phrase says nothing, so it is dropped.
+    return [_keyword(i) for i in _items(data) if i.get("Query")]
 
 
 async def get_keyword_stats(http, api_key, q: str, country: str, language: str) -> list[dict]:
@@ -115,5 +153,6 @@ async def get_keyword_stats(http, api_key, q: str, country: str, language: str) 
             "impressions": _int(i.get("Impressions")),
             "broad_impressions": _int(i.get("BroadImpressions")),
         }
-        for i in data or []
+        for i in _items(data)
+        if i.get("Date")
     ]
