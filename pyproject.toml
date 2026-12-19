@@ -12,10 +12,12 @@ dependencies = [
     "pydantic>=2.7",
     "trendspy>=0.1.6",
     "anyio>=4",
+    "cryptography>=42",
 ]
 
 [project.scripts]
 free-seo-mcp = "free_seo_mcp.server:main"
+free-seo-mcp-http = "free_seo_mcp.http_server:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "respx>=0.22", "ruff>=0.6"]

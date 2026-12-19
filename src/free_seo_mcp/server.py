@@ -13,9 +13,10 @@ from .cache import DiskCache
 from .config import Settings
 from .http import PoliteClient
 from .sources.bing_webmaster import BingError
+from .sources.gsc import GscError
 from .sources.trends import TrendsError
 from .state import AppState
-from .tools import autocomplete, bing, reddit, site, storage, trends
+from .tools import autocomplete, bing, gsc, reddit, site, storage, trends
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +30,7 @@ def explain(exc: BaseException | None) -> str | None:
     Source errors carry messages written for the user (and never the key). Validation errors
     name the fields and pydantic's reason only: the rejected values stay on the server.
     """
-    if isinstance(exc, BingError | TrendsError):
+    if isinstance(exc, BingError | TrendsError | GscError):
         return str(exc)
     if isinstance(exc, ValidationError):
         problems = "; ".join(
@@ -74,7 +75,7 @@ async def lifespan(_server: MCPServer) -> AsyncIterator[AppState]:
 
 def build_server() -> MCPServer:
     mcp = FreeSeoServer("free-seo", lifespan=lifespan)
-    for module in (autocomplete, trends, bing, reddit, site, storage):
+    for module in (autocomplete, trends, bing, gsc, reddit, site, storage):
         module.register(mcp)
     return mcp
 

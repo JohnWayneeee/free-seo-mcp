@@ -76,7 +76,13 @@ async def test_bad_response_raises():
 @pytest.mark.anyio
 async def test_tools_listed_with_annotations(client):
     tools = {t.name: t for t in (await client.list_tools()).tools}
-    for name in ("suggest", "expand_alphabet", "expand_questions", "expand_multilingual"):
+    for name in (
+        "suggest",
+        "expand_alphabet",
+        "expand_questions",
+        "expand_bofu",
+        "expand_multilingual",
+    ):
         assert tools[name].annotations.read_only_hint is True
         assert tools[name].annotations.idempotent_hint is True
 
@@ -153,6 +159,54 @@ async def test_expand_multilingual_per_locale_errors(client):
     assert locs["en:us"]["suggestions"][0]["phrase"] == "shoes us"
     assert locs["es:mx"]["error"]
     assert locs["de"]["gl"] == "de"
+
+
+@pytest.mark.anyio
+async def test_expand_bofu_uses_high_intent_google_queries(client):
+    seen: list[str] = []
+
+    def reply(request):
+        query = request.url.params["q"]
+        seen.append(query)
+        return httpx.Response(200, json=[query, [f"{query} crm", f"{query} tool"]])
+
+    with respx.mock:
+        respx.get(GOOGLE_URL).mock(side_effect=reply)
+        result = await client.call_tool(
+            "expand_bofu", {"keyword": "hubspot", "hl": "en", "gl": "us"}
+        )
+    assert not result.is_error, result.content[0].text
+    assert "hubspot vs" in seen
+    assert "hubspot alternative" in seen
+    assert "hubspot alternatives" in seen
+    assert "best hubspot for" in seen
+    assert "hubspot pricing" in seen
+    assert "hubspot review" in seen
+    assert "hubspot reviews" in seen
+    assert "hubspot for" in seen
+    phrases = {item["phrase"] for item in result.structured_content["phrases"]}
+    assert "hubspot vs crm" in phrases
+    assert result.structured_content["sources"] == ["google"]
+
+
+@pytest.mark.anyio
+async def test_expand_bofu_russian_modifiers(client):
+    seen: list[str] = []
+
+    def reply(request):
+        query = request.url.params["q"]
+        seen.append(query)
+        return httpx.Response(200, json=[query, [f"{query} сервис"]])
+
+    with respx.mock:
+        respx.get(GOOGLE_URL).mock(side_effect=reply)
+        result = await client.call_tool(
+            "expand_bofu", {"keyword": "битрикс", "hl": "ru", "gl": "ru"}
+        )
+    assert not result.is_error, result.content[0].text
+    assert "битрикс альтернатива" in seen
+    assert "битрикс цена" in seen
+    assert "лучший битрикс для" in seen
 
 
 @pytest.mark.live

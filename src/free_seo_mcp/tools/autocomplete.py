@@ -4,7 +4,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import ToolAnnotations
 
 from ..analysis.scoring import score_suggestions
-from ..locales import alphabet, parse_locale, question_prefixes
+from ..locales import alphabet, bofu_queries, parse_locale, question_prefixes
 from ..models_autocomplete import (
     ExpansionResult,
     LocaleResult,
@@ -113,6 +113,24 @@ def register(mcp: MCPServer) -> None:
         """
         queries = [f"{prefix} {keyword}" for prefix in question_prefixes(hl)]
         return await _expand(ctx, keyword, queries, hl, gl, list(sources or ["google"]))
+
+    @mcp.tool(annotations=READ_ONLY)
+    async def expand_bofu(
+        keyword: str,
+        ctx: Context,
+        hl: str = "en",
+        gl: str = "us",
+        sources: list[Source] | None = None,
+    ) -> ExpansionResult:
+        """Expand a brand, product or category into bottom-of-funnel autocomplete queries.
+
+        Probes high-intent modifiers such as vs, alternative, pricing, review and "best ... for".
+        Uses Google autocomplete by default, so no API key is required. Phrases are scored like
+        expand_alphabet. Languages: en, ru, es, pt, de, fr, it. Reports progress.
+        """
+        return await _expand(
+            ctx, keyword, bofu_queries(keyword, hl), hl, gl, list(sources or ["google"])
+        )
 
     @mcp.tool(annotations=READ_ONLY)
     async def expand_multilingual(

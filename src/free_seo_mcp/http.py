@@ -32,18 +32,24 @@ class PoliteClient:
                 await anyio.sleep(wait)
             self._last[host] = time.monotonic()
 
-    async def get(self, url: str, **kwargs) -> httpx.Response:
+    async def request(self, method: str, url: str, **kwargs) -> httpx.Response:
         host = urlparse(url).netloc
         delay = 1.0
         for attempt in range(self._retries + 1):
             await self._space(host)
-            resp = await self._client.get(url, **kwargs)
+            resp = await self._client.request(method, url, **kwargs)
             if resp.status_code != 429 and resp.status_code < 500:
                 return resp
             if attempt < self._retries:
                 await anyio.sleep(delay)
                 delay *= 2
         return resp
+
+    async def get(self, url: str, **kwargs) -> httpx.Response:
+        return await self.request("GET", url, **kwargs)
+
+    async def post(self, url: str, **kwargs) -> httpx.Response:
+        return await self.request("POST", url, **kwargs)
 
     async def aclose(self) -> None:
         await self._client.aclose()
