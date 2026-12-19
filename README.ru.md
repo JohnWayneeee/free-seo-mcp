@@ -39,6 +39,7 @@ Google Trends, реальная частота из Bing, треды Reddit и s
 | `suggest` | Подсказки одного движка с позициями |
 | `expand_alphabet` | Сид плюс каждая буква алфавита, с баллами |
 | `expand_questions` | Вопросительные приставки языка (как, почему, что такое...) |
+| `expand_bofu` | Коммерческие модификаторы: vs, альтернатива, цена, отзыв, лучший ... для |
 | `expand_multilingual` | Один сид на нескольких локалях `hl:gl` |
 | `trends_compare` | До 5 запросов на одной шкале 0–100 |
 | `trends_related` | Топовые и растущие связанные запросы |
@@ -46,6 +47,8 @@ Google Trends, реальная частота из Bing, треды Reddit и s
 | `bing_keyword` | Показы Bing за период |
 | `bing_related_keywords` | Связанные запросы с показами |
 | `bing_keyword_history` | Показы по неделям |
+| `gsc_query` | Строки Search Console с пагинацией дальше лимита UI в 1 000 строк |
+| `gsc_striking_distance` | Запросы со 2-й страницы, сгруппированные по URL |
 | `estimate_volumes` | Оценка частоты и уровень для списка запросов |
 | `reddit_search` | Треды с рейтингом, числом комментариев и фрагментом |
 | `sitemap_urls` | Все URL из sitemap сайта |
@@ -78,7 +81,7 @@ Claude Code:
 claude mcp add free-seo -- uv run --directory /path/to/free-seo-mcp free-seo-mcp
 ```
 
-Claude Desktop, Cursor, Windsurf: JSON-конфиг в [README.md](README.md#quick-start).
+Claude Desktop, Cursor, Windsurf: JSON-конфиг в [README.md](README.md#installation).
 
 ### Render (ChatGPT / удалённый MCP)
 
@@ -94,6 +97,8 @@ Claude Desktop, Cursor, Windsurf: JSON-конфиг в [README.md](README.md#qui
 | Переменная | По умолчанию | Смысл |
 |---|---|---|
 | `FREE_SEO_BING_API_KEY` | нет | Включает инструменты Bing и оценку по Bing |
+| `FREE_SEO_GSC_CREDENTIALS` | нет | JSON сервисного аккаунта: путь или сама строка |
+| `GOOGLE_APPLICATION_CREDENTIALS` | нет | Запасной путь к тому же JSON-ключу Search Console |
 | `FREE_SEO_DATA_DIR` | `./seo-data` | CSV с запросами и кэш |
 | `FREE_SEO_MIN_DELAY` | `0.4` | Пауза между запросами к одному хосту, сек |
 | `FREE_SEO_PROXY` | нет | HTTP(S)-прокси для всех запросов |
@@ -101,6 +106,10 @@ Claude Desktop, Cursor, Windsurf: JSON-конфиг в [README.md](README.md#qui
 
 Ключ Bing: войдите в Bing Webmaster Tools, добавьте и подтвердите свой сайт, откройте Settings,
 затем API access, и сгенерируйте ключ.
+
+Search Console необязателен. Создайте сервисный аккаунт Google Cloud, включите Search Console API,
+скачайте JSON-ключ и добавьте email аккаунта пользователем ресурса. Подсказки, Trends и остальные
+инструменты без ключей работают, даже если эта переменная не задана.
 
 ## Ограничения
 

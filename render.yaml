@@ -15,3 +15,5 @@ services:
         value: /tmp/free-seo
       - key: FREE_SEO_BING_API_KEY
         sync: false
+      - key: FREE_SEO_GSC_CREDENTIALS
+        sync: false

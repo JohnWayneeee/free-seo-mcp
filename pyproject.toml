@@ -12,6 +12,7 @@ dependencies = [
     "pydantic>=2.7",
     "trendspy>=0.1.6",
     "anyio>=4",
+    "cryptography>=42",
 ]
 
 [project.scripts]

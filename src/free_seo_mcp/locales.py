@@ -30,6 +30,87 @@ def question_prefixes(hl: str) -> list[str]:
     return QUESTION_PREFIXES.get(hl.split("-")[0], QUESTION_PREFIXES["en"])
 
 
+# Bottom-of-funnel autocomplete probes. `{seed}` is replaced with the brand or product.
+BOFU_PATTERNS: dict[str, list[str]] = {
+    "en": [
+        "{seed} vs",
+        "{seed} alternative",
+        "{seed} alternatives",
+        "best {seed} for",
+        "{seed} pricing",
+        "{seed} review",
+        "{seed} reviews",
+        "{seed} for",
+    ],
+    "ru": [
+        "{seed} или",
+        "{seed} vs",
+        "{seed} альтернатива",
+        "{seed} аналоги",
+        "лучший {seed} для",
+        "{seed} цена",
+        "{seed} отзыв",
+        "{seed} отзывы",
+        "{seed} для",
+    ],
+    "es": [
+        "{seed} vs",
+        "{seed} alternativa",
+        "{seed} alternativas",
+        "mejor {seed} para",
+        "{seed} precio",
+        "{seed} opinion",
+        "{seed} opiniones",
+        "{seed} para",
+    ],
+    "pt": [
+        "{seed} vs",
+        "{seed} alternativa",
+        "{seed} alternativas",
+        "melhor {seed} para",
+        "{seed} preco",
+        "{seed} review",
+        "{seed} opinioes",
+        "{seed} para",
+    ],
+    "de": [
+        "{seed} vs",
+        "{seed} alternative",
+        "{seed} alternativen",
+        "beste {seed} fur",
+        "{seed} preis",
+        "{seed} test",
+        "{seed} erfahrungen",
+        "{seed} fur",
+    ],
+    "fr": [
+        "{seed} vs",
+        "{seed} alternative",
+        "{seed} alternatives",
+        "meilleur {seed} pour",
+        "{seed} prix",
+        "{seed} avis",
+        "{seed} test",
+        "{seed} pour",
+    ],
+    "it": [
+        "{seed} vs",
+        "{seed} alternativa",
+        "{seed} alternative",
+        "migliore {seed} per",
+        "{seed} prezzo",
+        "{seed} recensione",
+        "{seed} recensioni",
+        "{seed} per",
+    ],
+}
+
+
+def bofu_queries(seed: str, hl: str) -> list[str]:
+    patterns = BOFU_PATTERNS.get(hl.split("-")[0], BOFU_PATTERNS["en"])
+    return [pattern.format(seed=seed) for pattern in patterns]
+
+
 def parse_locale(locale: str) -> tuple[str, str]:
     """'es:mx' -> ('es', 'mx'); 'en' -> ('en', 'en')."""
     hl, _, gl = locale.partition(":")

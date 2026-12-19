@@ -29,6 +29,7 @@ estimates of that number. free-seo-mcp builds its own estimate from free sources
 | Google, YouTube, Bing, DuckDuckGo autocomplete | Phrases people type, scored by position and repeat count |
 | Google Trends | Relative demand, rising queries, demand by country |
 | Bing Webmaster API | Real weekly impressions (free API key) |
+| Google Search Console | Your own queries, pages, clicks and striking-distance keywords (optional service account) |
 | Reddit | Buyer language, questions, objections |
 | Competitor sites | Sitemap URLs, title, description, h1 to h3 |
 
@@ -43,6 +44,7 @@ with an estimated monthly volume, a high/mid/low tier, a confidence level and th
 | `suggest` | Autocomplete from one engine, with positions |
 | `expand_alphabet` | Seed plus each letter of the alphabet, scored |
 | `expand_questions` | Question prefixes per language (how, why, what is...) |
+| `expand_bofu` | High-intent modifiers: vs, alternative, pricing, review, best ... for |
 | `expand_multilingual` | One seed across several `hl:gl` locales |
 | `trends_compare` | Up to 5 keywords on one 0 to 100 scale |
 | `trends_related` | Top and rising related queries |
@@ -50,6 +52,8 @@ with an estimated monthly volume, a high/mid/low tier, a confidence level and th
 | `bing_keyword` | Bing impressions for a period |
 | `bing_related_keywords` | Related keywords with impressions |
 | `bing_keyword_history` | Weekly impression series |
+| `gsc_query` | Search Console rows, paged past the 1,000-row UI limit |
+| `gsc_striking_distance` | Page-2 queries grouped by URL and ordered by impressions |
 | `estimate_volumes` | Volume estimate and tier for a keyword list |
 | `reddit_search` | Threads with score, comment count and snippet |
 | `sitemap_urls` | Every URL from a site's sitemaps |
@@ -123,6 +127,8 @@ The public URL has no login. Anyone who knows it can call the tools.
 | Variable | Default | Meaning |
 |---|---|---|
 | `FREE_SEO_BING_API_KEY` | none | Turns on Bing tools and Bing-based estimates |
+| `FREE_SEO_GSC_CREDENTIALS` | none | Service-account JSON path or raw JSON for Search Console tools |
+| `GOOGLE_APPLICATION_CREDENTIALS` | none | Fallback path to the same Search Console JSON key |
 | `FREE_SEO_DATA_DIR` | `./seo-data` locally; `/tmp/free-seo` in HTTP mode | Keyword CSVs and cache |
 | `FREE_SEO_MIN_DELAY` | `0.4` | Seconds between requests to one host |
 | `FREE_SEO_PROXY` | none | HTTP(S) proxy for every request |
@@ -133,6 +139,10 @@ The public URL has no login. Anyone who knows it can call the tools.
 
 Get a Bing key: sign in to Bing Webmaster Tools, add and verify your site, open Settings, then
 API access, and generate a key.
+
+Search Console is optional. Create a Google Cloud service account, enable the Search Console API,
+download the JSON key, and add the service-account email as a user on the property. Autocomplete,
+Trends and the other keyless tools keep working when this variable is unset.
 
 ## Limits
 

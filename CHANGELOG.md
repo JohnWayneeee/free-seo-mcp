@@ -12,10 +12,20 @@
 - HTTP mode stores cache and keyword CSVs under `/tmp/free-seo` when `FREE_SEO_DATA_DIR` is unset,
   which suits ephemeral disks such as Render.
 - `render.yaml` blueprint for a free-tier Render web service.
-- GitHub Actions CI runs `uv run pytest` on pull requests and pushes to `main`.
+- GitHub Actions CI runs `ruff check`, `ruff format --check` and `uv run pytest` on pull
+  requests and pushes to `main`.
+- Optional Google Search Console tools: `gsc_query` pages Search Analytics past the 1,000-row
+  UI limit, and `gsc_striking_distance` groups page-2 queries by URL. Credentials come from
+  `FREE_SEO_GSC_CREDENTIALS` (file path or raw JSON) or `GOOGLE_APPLICATION_CREDENTIALS`.
+  Keyless tools stay available when those variables are unset.
+- Keyless `expand_bofu` tool: Google autocomplete expansion with high-intent modifiers
+  (`vs`, `alternative`, `pricing`, `review`, `best ... for`) in the languages the server
+  already supports.
 
 ### Fixed
 
+- Restored `ruff check` and `ruff format --check` in GitHub Actions CI.
+- `README.ru.md` now links to `README.md#installation` after the English heading rename.
 - `bing_keyword` no longer fails on phrases Bing has no data for. Bing answers those with
   `"Query": null`; the tool now returns the phrase you asked for with 0 impressions. Results
   cached by 0.1.0 with a null query work too.
